@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Portfolio | 2025</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;500;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #d4af37; --bg: #050505; --card-bg: rgba(255, 255, 255, 0.03);
+            --text: #ffffff; --border: rgba(212, 175, 55, 0.2);
+            --success: #00ff88; --error: #ff4d4d;
+        }
+
+        ::-webkit-scrollbar { width: 0px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; font-family: 'Alexandria', sans-serif; text-decoration: none !important; }
+        
+        body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+        #progress-bar { position: fixed; top: 0; right: 0; height: 3px; background: var(--gold); width: 0%; z-index: 2000; box-shadow: 0 0 10px var(--gold); }
+        #rain-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 0.15; }
+
+        .nav-wrapper { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1000; width: 90%; max-width: 400px; }
+        .main-nav { display: flex; background: rgba(0, 0, 0, 0.8); padding: 6px; border-radius: 50px; border: 1px solid var(--border); backdrop-filter: blur(20px); justify-content: space-around; }
+        .n-btn { background: none; border: none; color: var(--text); cursor: pointer; padding: 10px 18px; font-weight: 500; font-size: 0.8rem; border-radius: 50px; opacity: 0.5; transition: 0.4s; }
+        .n-btn.active { background: var(--gold); color: #000; font-weight: 800; opacity: 1; box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
+
+        .container { position: relative; z-index: 10; max-width: 850px; margin: 0 auto; height: 100vh; overflow-y: scroll; padding: 120px 20px 100px; }
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .hero { text-align: center; margin-bottom: 40px; }
+        .avatar-wrap { position: relative; width: 130px; height: 130px; margin: 0 auto 20px; }
+        .avatar-wrap img { width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; position: relative; z-index: 2; }
+        .pulse { position: absolute; inset: -8px; border-radius: 50%; background: var(--gold); animation: pulse-ring 2s infinite; z-index: 1; opacity: 0.3; }
+        @keyframes pulse-ring { 0% { transform: scale(0.9); opacity: 0.5; } 100% { transform: scale(1.4); opacity: 0; } }
+
+        /* التعديل الجديد لترتيب السوشيال ميديا 3×3 */
+        .social-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 12px; 
+            margin-top: 30px; 
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .social-link { 
+            background: var(--card-bg); 
+            border: 1px solid var(--border); 
+            padding: 12px 5px; 
+            border-radius: 12px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 8px; 
+            color: var(--text); 
+            font-size: 0.75rem; 
+            transition: 0.3s ease; 
+        }
+        .social-link:hover { background: rgba(212, 175, 55, 0.1); transform: translateY(-5px); border-color: var(--gold); }
+        .social-link i { font-size: 1.4rem; color: var(--gold); }
+
+        .info-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 25px; padding: 30px; text-align: center; margin-bottom: 25px; }
+        .info-item { margin: 10px 0; font-size: 1rem; line-height: 1.6; }
+        .label-gold { color: var(--gold); font-weight: 800; margin-left: 5px; }
+
+        .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .project-card { background: #ffffff; border-radius: 20px; overflow: hidden; color: #111; cursor: pointer; transition: 0.4s; }
+        .project-card:hover { transform: translateY(-10px); }
+        .project-img-wrap { height: 160px; overflow: hidden; }
+        .project-img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .project-body { padding: 15px; text-align: right; }
+        .project-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .project-tag { font-size: 0.65rem; background: #000; color: var(--gold); padding: 3px 10px; border-radius: 6px; font-weight: 800; }
+        .project-year { font-size: 0.75rem; color: #888; font-weight: bold; }
+        .project-desc { font-size: 0.8rem; color: #555; line-height: 1.6; margin-top: 10px; border-top: 1px solid #f0f0f0; padding-top: 10px; }
+
+        .skill-node { margin-bottom: 20px; }
+        .bar-bg { background: rgba(255,255,255,0.05); height: 8px; border-radius: 10px; overflow: hidden; margin-top: 8px; }
+        .bar-fill { background: var(--gold); height: 100%; width: 0; transition: 2s cubic-bezier(0.1, 0, 0, 1); }
+
+        .stars-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 30px; padding: 40px 20px; margin-top: 50px; text-align: center; }
+        .star { cursor: pointer; color: #222; font-size: 2.2rem; margin: 0 5px; transition: 0.3s; }
+        .star.active { color: var(--gold); transform: scale(1.1); text-shadow: 0 0 15px rgba(212, 175, 55, 0.5); }
+        
+        section { display: none; }
+        section.active { display: block; }
+
+        @media (max-width: 480px) {
+            .social-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .social-link { font-size: 0.65rem; padding: 10px 2px; }
+        }
+
+        #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 2000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(15px); }
+        #lightbox img { max-width: 85%; max-height: 80%; border-radius: 15px; border: 1px solid var(--gold); }
+    </style>
+</head>
+<body>
+
+    <div id="progress-bar"></div>
+    <canvas id="rain-canvas"></canvas>
+
+    <div id="lightbox" onclick="this.style.display='none'">
+        <img id="lb-img" src="">
+    </div>
+
+    <div class="nav-wrapper">
+        <nav class="main-nav">
+            <button class="n-btn active" onclick="showSec('home', this)">الرئيسية</button>
+            <button class="n-btn" onclick="showSec('skills', this)">خبراتي</button>
+            <button class="n-btn" onclick="showSec('works', this)">أعمالي</button>
+        </nav>
+    </div>
+
+    <div class="container" id="scroll-box">
+        <section id="home" class="active">
+            <div class="hero reveal">
+                <div class="avatar-wrap"><div class="pulse"></div><img id="pImg" src=""></div>
+                <h1 id="pName" style="margin-bottom: 10px;">--</h1>
+            </div>
+            
+            <div class="info-box reveal">
+                <div class="info-item">
+                    <span class="label-gold">📝 نبذة:</span> <span id="pBio">--</span>
+                </div>
+                <div class="info-item" style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px;">
+                    <span class="label-gold">📍 الموقع:</span> <span id="pLoc">--</span>
+                </div>
+            </div>
+
+            <div id="socialGrid" class="social-grid reveal"></div>
+        </section>
+
+        <section id="skills">
+            <h3 class="reveal" style="text-align: center; margin-bottom: 30px; color: var(--gold);">🛠️ خبراتي التقنية</h3>
+            <div id="skillsList" class="reveal" style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 25px; padding: 35px;"></div>
+        </section>
+
+        <section id="works">
+            <h3 class="reveal" style="text-align: center; margin-bottom: 30px; color: var(--gold);">📁 معرض الأعمال</h3>
+            <div id="portGrid" class="portfolio-grid"></div>
+        </section>
+
+        <div class="stars-box reveal">
+            <h4 style="margin-bottom: 20px; opacity: 0.8;">⭐ قيم الملف الشخصي</h4>
+            <div id="stars-container">
+                <i class="fas fa-star star" onclick="setRate(1)"></i>
+                <i class="fas fa-star star" onclick="setRate(2)"></i>
+                <i class="fas fa-star star" onclick="setRate(3)"></i>
+                <i class="fas fa-star star" onclick="setRate(4)"></i>
+                <i class="fas fa-star star" onclick="setRate(5)"></i>
+            </div>
+            <div id="r-msg" style="margin-top:15px; font-weight:800;"></div>
+        </div>
+    </div>
+
+    <script>
+        const SHEETS = {
+            profile: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYz0yEJI3UmRHjR5tH0Nw_GmH6_2IG6eYgL-4WhfqEsNgnh1Yv7lbRrue4wJXxOZiYhuTzv47UJXCa/pub?gid=0&single=true&output=csv",
+            social: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYz0yEJI3UmRHjR5tH0Nw_GmH6_2IG6eYgL-4WhfqEsNgnh1Yv7lbRrue4wJXxOZiYhuTzv47UJXCa/pub?gid=1115684075&single=true&output=csv",
+            skills: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYz0yEJI3UmRHjR5tH0Nw_GmH6_2IG6eYgL-4WhfqEsNgnh1Yv7lbRrue4wJXxOZiYhuTzv47UJXCa/pub?gid=1388390928&single=true&output=csv",
+            portfolio: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYz0yEJI3UmRHjR5tH0Nw_GmH6_2IG6eYgL-4WhfqEsNgnh1Yv7lbRrue4wJXxOZiYhuTzv47UJXCa/pub?gid=679704760&single=true&output=csv"
+        };
+
+        const scrollBox = document.getElementById('scroll-box');
+        scrollBox.onscroll = () => {
+            let winScroll = scrollBox.scrollTop;
+            let height = scrollBox.scrollHeight - scrollBox.clientHeight;
+            document.getElementById("progress-bar").style.width = (winScroll / height) * 100 + "%";
+            document.querySelectorAll('.reveal').forEach(el => {
+                if(el.getBoundingClientRect().top < window.innerHeight - 50) el.classList.add('active');
+            });
+        };
+
+        function showSec(id, btn) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.n-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            btn.classList.add('active');
+            scrollBox.scrollTop = 0;
+            if(id === 'skills') setTimeout(() => { document.querySelectorAll('.bar-fill').forEach(b => b.style.width = b.dataset.w); }, 200);
+            setTimeout(() => scrollBox.onscroll(), 100);
+        }
+
+        const canvas = document.getElementById('rain-canvas');
+        const ctx = canvas.getContext('2d');
+        let drops = [];
+        function initRain() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            drops = Array(60).fill().map(() => ({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, l: Math.random()*15, v: Math.random()*2+1.5 }));
+        }
+        function drawRain() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.15)'; ctx.lineWidth = 1;
+            drops.forEach(d => {
+                ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x, d.y+d.l); ctx.stroke();
+                d.y += d.v; if(d.y > canvas.height) d.y = -20;
+            });
+            requestAnimationFrame(drawRain);
+        }
+
+        function setRate(n) {
+            document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('active', i < n));
+            const msg = document.getElementById('r-msg');
+            msg.innerText = n <= 2 ? 'سأتحسن للأفضل 🛡️' : 'شكرًا لثقتك! ✨';
+            msg.style.color = n <= 2 ? 'var(--error)' : 'var(--success)';
+        }
+
+        const parse = (t) => {
+            const r = t.split('\n').filter(x => x.trim());
+            const h = r[0].split(',').map(x => x.trim().replace(/"/g, ''));
+            return r.slice(1).map(row => {
+                const v = row.split(',').map(x => x.trim().replace(/"/g, ''));
+                return h.reduce((acc, cur, i) => ({ ...acc, [cur]: v[i] }), {});
+            });
+        };
+
+        async function init() {
+            try {
+                const [p, s, sk, port] = await Promise.all(Object.values(SHEETS).map(u => fetch(u).then(r => r.text())));
+                const prof = parse(p).reduce((acc, c) => ({ ...acc, [c['اسم الموقع']]: c['صفحة شخصية'] }), {});
+                
+                document.getElementById('pImg').src = prof['رابط الصورة الشخصية'];
+                document.getElementById('pName').innerText = prof['الاسم'];
+                document.getElementById('pLoc').innerText = prof['السكن'];
+                document.getElementById('pBio').innerText = prof['وصف مختصر'];
+
+                const icons = {'X':'fa-brands fa-x-twitter','Instagram':'fa-brands fa-instagram','WhatsApp':'fa-brands fa-whatsapp','TikTok':'fa-brands fa-tiktok','Snapchat':'fa-brands fa-snapchat','YouTube':'fa-brands fa-youtube'};
+                const sGrid = document.getElementById('socialGrid');
+                parse(s).forEach(item => {
+                    if(item['الرابط']) {
+                        sGrid.innerHTML += `<a href="${item['الرابط']}" target="_blank" class="social-link"><i class="${icons[item['اسم الموقع']] || 'fa-solid fa-link'}"></i> ${item['اسم الموقع']}</a>`;
+                    }
+                });
+
+                const skList = document.getElementById('skillsList');
+                parse(sk).forEach(item => {
+                    const perc = ((parseInt(item.level.replace(/\D/g,'')) / 6) * 100).toFixed(1) + '%';
+                    skList.innerHTML += `<div class="skill-node">
+                        <div style="display:flex; justify-content:space-between; font-size:0.85rem"><span>${item.name}</span><span>${perc}</span></div>
+                        <div class="bar-bg"><div class="bar-fill" data-w="${perc}"></div></div>
+                    </div>`;
+                });
+
+                const pGrid = document.getElementById('portGrid');
+                parse(port).forEach(item => {
+                    const yr = item.yaer || item.year || "2024";
+                    const ds = item.desc || item.description || "مشروع تقني مميز.";
+                    pGrid.innerHTML += `
+                    <div class="project-card reveal" onclick="document.getElementById('lb-img').src='${item.link}'; document.getElementById('lightbox').style.display='flex'">
+                        <div class="project-img-wrap"><img src="${item.link}" class="project-img"></div>
+                        <div class="project-body">
+                            <div class="project-meta"><span class="project-tag">إنجاز</span><span class="project-year">${yr}</span></div>
+                            <div style="font-weight:800; font-size:1rem; margin-top:5px;">${item.title}</div>
+                            <div class="project-desc">${ds}</div>
+                        </div>
+                    </div>`;
+                });
+                setTimeout(() => scrollBox.onscroll(), 500);
+            } catch (e) { console.error("Error loading data", e); }
+        }
+
+        window.onload = () => { initRain(); drawRain(); init(); };
+        window.onresize = initRain;
+    </script>
+</body>
+</html>
